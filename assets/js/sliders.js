@@ -236,13 +236,18 @@
   var roads = document.querySelector('[data-roads]');
   if (roads) {
     var tabs2 = $$('.road-tabs button', roads), routes = $$('.route', roads), started = false;
-    tabs2.forEach(function (t, k) {
-      t.addEventListener('click', function () {
-        tabs2.forEach(function (o, i) { o.setAttribute('aria-pressed', i === k); routes[i].hidden = i !== k; });
-        routes[k].classList.remove('go'); void routes[k].offsetWidth; routes[k].classList.add('go');
-      });
-    });
-    watch(roads, function (v) { if (v && !started) { started = true; routes[0].classList.add('go'); } }, { threshold: .15 });
+    var route = 0, roadSeen = false, chosen = false, desk = window.matchMedia('(min-width: 981px) and (hover: hover)');
+    var drive = function (k) {
+      route = k;
+      tabs2.forEach(function (o, i) { o.setAttribute('aria-pressed', i === k); routes[i].hidden = i !== k; });
+      routes[k].classList.remove('go'); void routes[k].offsetWidth; routes[k].classList.add('go');
+    };
+    tabs2.forEach(function (t, k) { t.addEventListener('click', function () { chosen = true; drive(k); }); });
+    watch(roads, function (v) { roadSeen = v; if (v && !started) { started = true; routes[0].classList.add('go'); } }, { threshold: .15 });
+    /* On state guides the routes follow one another until someone picks one or points at them */
+    if (roads.hasAttribute('data-auto') && !still && routes.length > 1) setInterval(function () {
+      if (started && roadSeen && !chosen && !document.hidden && desk.matches && !roads.matches(':hover') && !roads.querySelector(':focus-visible')) drive((route + 1) % routes.length);
+    }, 6000);
   }
 
   /* Themes: the mosaic gives each tile its turn while it is on screen */

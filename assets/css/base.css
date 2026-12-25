@@ -60,33 +60,8 @@ h1, h2, h3, h4 {
 .wrap { width: min(100%, calc(var(--wrap) + 2 * var(--gut))); margin-inline: auto; padding-inline: var(--gut); }
 .sec { position: relative; padding-block: var(--sec); }
 .white { --bg: var(--white); }
-.petal { background: var(--petal); --bg: var(--petal); }
 .plum { background: var(--plum); --bg: var(--plum); color: #f3e4ef; }
 .plum h2, .plum h3 { color: var(--white); }
-
-/* Notched frame – a corner of the photo is cut away and a control sits in the gap.
-   The parent needs position: relative, overflow: hidden and a rounded corner. */
-.notch { --n: 0px; position: absolute; z-index: 3; display: flex; align-items: center; justify-content: center; gap: .5rem; background: var(--bg, #fff); color: var(--plum); font-weight: 700; line-height: 1.2; text-decoration: none; }
-.notch::before, .notch::after { content: ""; position: absolute; width: var(--n); height: var(--n); background: radial-gradient(circle at var(--c), transparent calc(var(--n) - .5px), var(--bg, #fff) var(--n)); pointer-events: none; }
-.notch.br { --c: 0 0; right: -1px; bottom: -1px; border-top-left-radius: var(--n); padding: 9px 1px 1px 9px; }
-.notch.br::before { right: 0; bottom: calc(100% - .5px); }
-.notch.br::after { bottom: 0; right: calc(100% - .5px); }
-.notch.bl { --c: 100% 0; left: -1px; bottom: -1px; border-top-right-radius: var(--n); padding: 9px 9px 1px 1px; }
-.notch.bl::before { left: 0; bottom: calc(100% - .5px); }
-.notch.bl::after { bottom: 0; left: calc(100% - .5px); }
-.notch.tr { --c: 0 100%; right: -1px; top: -1px; border-bottom-left-radius: var(--n); padding: 1px 1px 9px 9px; }
-.notch.tr::before { right: 0; top: calc(100% - .5px); }
-.notch.tr::after { top: 0; right: calc(100% - .5px); }
-.notch.tl { --c: 100% 100%; left: -1px; top: -1px; border-bottom-right-radius: var(--n); padding: 1px 9px 9px 1px; }
-.notch.tl::before { left: 0; top: calc(100% - .5px); }
-.notch.tl::after { top: 0; left: calc(100% - .5px); }
-.notch > .icon:only-child { width: 40px; height: 40px; padding: 10px; background: var(--plum); color: #fff; transition: background .3s, color .3s, rotate .4s var(--ease); }
-a:hover > .notch > .icon:only-child, a:hover > * > .notch > .icon:only-child { background: var(--marigold); color: var(--plum-deep); }
-/* The notch already paints this corner, so keep it square: no sliver of photo at the edge */
-:has(> .notch.br) { border-bottom-right-radius: 0 !important; }
-:has(> .notch.bl) { border-bottom-left-radius: 0 !important; }
-:has(> .notch.tr) { border-top-right-radius: 0 !important; }
-:has(> .notch.tl) { border-top-left-radius: 0 !important; }
 
 /* Section headings */
 .title { font-size: clamp(1.65rem, 2.9vw, 2.35rem); }
@@ -146,7 +121,7 @@ a:hover > .notch > .icon:only-child, a:hover > * > .notch > .icon:only-child { b
 
   /* Photos drift inside their frames as the page scrolls */
   @supports (animation-timeline: view()) {
-    .pic-frame img, .wild > img, .page-hero > .bg:not(.strip) img { animation: pan linear both; animation-timeline: view(); }
+    .wild > img, .page-hero > .bg:not(.strip) img { animation: pan linear both; animation-timeline: view(); }
     @keyframes pan { from { object-position: 50% 18%; scale: 1.12; } to { object-position: 50% 82%; scale: 1; } }
   }
 }

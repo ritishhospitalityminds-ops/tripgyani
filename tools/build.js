@@ -92,20 +92,12 @@ S.forEach(s => Object.assign(s, SAYS[s.slug]));
 const cal = s => { const g = spans(s.good), b = spans(s.bad); return MON.map((m, i) => { const k = g.has(i) && b.has(i) ? 'both' : g.has(i) ? 'good' : b.has(i) ? 'bad' : ''; const t = { both: 'end of the season', good: 'best time', bad: 'not recommended', '': 'in between' }[k]; return `<li${k ? ` class="${k}"` : ''}>${m}<span class="sr">: ${t}</span></li>`; }).join(''); };
 const rng = r => r.map(([a, b]) => a === b ? FULL[a] : `${FULL[a]} to ${FULL[b]}`).join(', and ');
 const KEY = '<ul class="key"><li style="--k:var(--peacock)">Best time</li><li style="--k:#f4c9bd">Not recommended</li></ul>';
-const stops = r => (r.includes('|') ? r.split('|') : r.split(/\s*[-–]+\s*(?=\d+N\b|drop)/i)).map(x => x.trim().replace(/\s*[-–]\s*$/, '').replace(/\s*[-–]\s*(\d+N)/g, ' – $1').replace(/^drop pune/, 'Drop Pune')).filter(Boolean);
+const legs = r => r.includes('|') ? r.split('|') : /\dN\b/.test(r) ? r.split(/\s*[-–]+\s*(?=\d+N\b|drop)/i) : r.split(/\s*[-–]+\s*/).map(x => x.charAt(0).toUpperCase() + x.slice(1));
+const stops = r => legs(r).map(x => x.trim().replace(/\s*[-–]\s*$/, '').replace(/\s*[-–]\s*(\d+N)/g, ' – $1').replace(/^drop pune/, 'Drop Pune')).filter(Boolean);
 
 /* ---------- partials ---------- */
-const head = (t, p = '', cls = '') => `<div class="head ${cls}" data-rise><div><h2 class="title">${t}</h2>${p ? `<p>${p}</p>` : ''}</div></div>`;
 const railHead = (t, p, label) => `<div class="head split" data-rise><div><h2 class="title">${t}</h2>${p ? `<p>${p}</p>` : ''}</div><div class="rail-nav"><button class="round" type="button" data-prev aria-label="Previous ${label}">${ic('back')}</button><button class="round" type="button" data-next aria-label="Next ${label}">${ic('arrow')}</button></div></div>`;
 const socials = `<ul class="social"><li><a href="${INSTA}" aria-label="Tripgyani on Instagram">${ic('insta')}</a></li><li><a href="${FB}" aria-label="Tripgyani on Facebook">${ic('fb')}</a></li><li><a href="${YT}" aria-label="Tripgyani on YouTube">${ic('tube')}</a></li></ul>`;
-const dest = (b, p, o = {}) => {
-  const inner = `${p.img ? img(p.img, p.name, { sizes: '(max-width: 560px) 50vw, 300px', max: 1024 }) : `<div class="blank">${ic('pin')}</div>`}<span class="tab"><span><strong>${esc(p.name)}</strong>${p.sub ? `<small>${esc(p.sub)}</small>` : ''}</span></span>${p.url ? `<span class="notch br">${ic('arrow')}</span>` : ''}`;
-  const at = `class="dest ${o.sq ? 'sq' : ''}"${o.attr || ''}`;
-  return p.url ? `<a ${at} href="${b}${p.url}/">${inner}</a>` : `<div ${at}>${inner}</div>`;
-};
-const story = (b, p, h = 'h3', attr = '') => `<a class="story" href="${b}${p.slug}/"${attr}><div class="story-pic">${img(p.img, '', { sizes: '(max-width: 720px) 100vw, 410px', max: 1024 })}${p.yt.length ? `<span class="vid">${ic('play')}Video</span>` : ''}<span class="notch br">${ic('arrow')}</span></div><div class="story-body"><small>${esc(p.label)} <i>${p.nice}</i></small><${h}>${esc(p.title)}</${h}><p>${esc(p.ex)}</p></div></a>`;
-const trip = (b, s, it, i, h = 'h3', showName = true) => `<article class="trip"><div class="trip-pic">${s.pics.length ? img(s.pics[i % s.pics.length], '', { sizes: '(max-width: 560px) 80vw, 380px', max: 1024 }) : ''}<span class="badge"${s.pics.length ? '' : ' style="position:static;width:fit-content;margin-top:1.5rem"'}>${ic('cal')}${esc(it.d)}</span></div><div class="trip-body"><${h}>${esc(showName ? s.short : `${s.short} in ${it.d.split('/')[1].trim().toLowerCase()}`)}</${h}><ul class="stops">${stops(it.r).map(x => `<li>${esc(x)}</li>`).join('')}</ul><a class="btn dark" href="${b}contact-us/?trip=${encodeURIComponent(`${s.short}, ${it.d}`)}">Contact us<span class="sr"> about ${esc(s.short)}, ${esc(it.d)}</span></a></div></article>`;
-const faqs = (list) => `<div class="faq">${list.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${esc(q)}${ic('plus')}</summary><div>${a}</div></details>`).join('')}</div>`;
 const crumbs = (b, list) => `<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${b || './'}">Home</a></li>${list.map(([n, u], i) => i === list.length - 1 ? `<li aria-current="page">${esc(n)}</li>` : `<li><a href="${b}${u}">${esc(n)}</a></li>`).join('')}</ol></nav>`;
 const crumbLd = list => ({ '@type': 'BreadcrumbList', itemListElement: [['Home', ''], ...list].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) });
 const faqLd = list => ({ '@type': 'FAQPage', mainEntity: list.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) });
@@ -154,7 +146,7 @@ function write(slug, o) {
   const depth = slug ? slug.split('/').length : 0, b = o.abs ? '/' : '../'.repeat(depth);
   const canon = SITE + (o.canon !== undefined ? o.canon : slug ? slug + '/' : '');
   const ld = { '@context': 'https://schema.org', '@graph': o.ld || [] };
-  const css = ['base', 'layout', 'pages', ...(o.css || [])], js = ['main', ...(o.js || [])];
+  const css = ['base', 'layout', 'pages', ...(o.css || [])], js = ['main', 'sliders'];
   const share = o.image || UP + '2025/10/Tripgyani-hampi-image-1.jpg';
   const html = `<!DOCTYPE html>
 <html lang="en-IN">
@@ -199,5 +191,5 @@ ${footer(b, o.strip !== false)}
   if (!o.noindex && (o.canon === undefined)) out.push([canon, o.date]);
 }
 
-module.exports = { spans, stops, FULL, MON, fs, path, ROOT, D, S, C, P, THEMES, REGIONS, REGION, page, post, cfg, UP, SITE, FORM, MAIL, INSTA, YT, esc, plain, cut, slugify, ic, img, thumb, cal, rng, KEY, head, railHead, socials, dest, story, trip, faqs, crumbs, crumbLd, faqLd, ORG, write, out, key };
+module.exports = { spans, stops, FULL, MON, fs, path, ROOT, D, S, C, P, THEMES, REGIONS, REGION, page, post, cfg, UP, SITE, FORM, MAIL, INSTA, YT, esc, plain, cut, slugify, ic, img, thumb, cal, rng, KEY, railHead, socials, crumbs, crumbLd, faqLd, ORG, write, out, key };
 if (require.main === module) { require.cache[__filename] = module; require('./pages.js'); }

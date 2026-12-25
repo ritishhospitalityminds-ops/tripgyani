@@ -191,7 +191,7 @@
   /* Story filters */
   var list = $('[data-list]');
   if (list) {
-    var cards = $$('.story', list), more = $('[data-more]'), none = $('.none'), box = $('[data-find]'), chips = $$('.chip[data-cat]');
+    var cards = $$('.story', list), more = $('[data-more]'), none = $('.none'), box = $('[data-find]'), chips = $$('[data-cat]');
     var cat = '', limit = 12, status = $('[data-count]');
     var draw = function () {
       var q = box ? box.value.trim().toLowerCase() : '', n = 0;
@@ -216,7 +216,7 @@
   }
 
   /* Region filter on the India page */
-  var regions = $$('.chip[data-region]');
+  var regions = $$('[data-region]');
   regions.forEach(function (c) {
     c.addEventListener('click', function () {
       regions.forEach(function (o) { o.setAttribute('aria-pressed', o === c); });
